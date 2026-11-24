@@ -24,13 +24,29 @@ itself; add it to the app's MCP servers, for example in Claude Desktop's
 its backslashes doubled), or in Claude Code:
 `claude mcp add shipgen -- /path/to/shipgen-designer --mcp`.
 
+### OpenCode
+
+[OpenCode](https://opencode.ai) works with any model, local ones included.
+The repository has a ready folder, `integrations/opencode`, with the server
+set up, a **shipgen** agent that knows the plan's axes, units and the order
+of work, and a `/ship <description>` command; its README says how to use it.
+Or add the server to a project of your own:
+
+```
+opencode mcp add shipgen -- /path/to/shipgen-designer-x86_64.AppImage --mcp --mcp-folder designs
+```
+
+For smaller local models, set `"codemode": false` on the server in
+`opencode.json`, so the model gets the designer's tools directly.
+
 The AI gets simple tools that work in whole cells and rooms by name, not
 triangles: draw a deck's hull outline, add a room of a type and size, put a
 door between two rooms (or to the outside), join decks with a ladder or
 stairs, place stations and berths, and check the plan for rooms nobody can
 reach. It can see a deck as a text map or a picture, build the blueprint and
 read its report, work out the expected stats, and save the plan and the
-blueprint. Every change shows in the window straight away and is one step
+blueprint, and start a plan from a 3D model in the designs folder
+(`import_model`). Every change shows in the window straight away and is one step
 of the designer's undo, so any of it can be taken back.
 
 Files are read and written in one folder only: `Shipgen designs` in your
