@@ -46,7 +46,12 @@ stairs, place stations and berths, and check the plan for rooms nobody can
 reach. It can see a deck as a text map or a picture, build the blueprint and
 read its report, work out the expected stats, and save the plan and the
 blueprint, and start a plan from a 3D model in the designs folder
-(`import_model`). Every change shows in the window straight away and is one step
+(`import_model`, optionally fitted to the grid). It can also draw straight
+edges and slopes (`add_line`), doors in floors and ceilings that may lead out
+through the hull (`add_hatch`), walkways and outdoor stairs (`add_walkway`,
+`add_outdoor_stairs`), vehicle spots that face a chosen way, space vehicle
+launchers and recovery runways (`add_parking`), and set a colour's effect and
+effect density (`set_paint`). Every change shows in the window straight away and is one step
 of the designer's undo, so any of it can be taken back.
 
 Files are read and written in one folder only: `Shipgen designs` in your

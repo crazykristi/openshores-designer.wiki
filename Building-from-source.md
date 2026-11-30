@@ -17,6 +17,12 @@ client, the servers and the database are **not** needed.
 and writes the command line tool, the graphical tool and the mesh tool to
 `build/bin/`.
 
+**Optional libraries**, found with pkg-config when they are installed:
+Assimp (more 3D model formats) and Manifold 3 (`manifold-devel`,
+`libmanifold-dev`) for *joined* model hulls. Without Manifold, a joined hull
+is built as separate parts instead. The release containers build Manifold and
+its Clipper2 dependency themselves and ship their licences.
+
 The toolchain used on this machine lives in `~/.local/hazeron-toolchain`; set
 `TOOLCHAIN` to point somewhere else if needed. The Qt headers, `moc` and a
 C++ compiler are all that is required — nothing needs to be installed system
@@ -64,9 +70,9 @@ Releases are an AppImage of the triangle designer that also holds
 
 ```
 ./build.sh && ./package-appimage.sh      # build/shipgen-designer-<version>-x86_64.AppImage
-./shipgen-designer-0.3.7-x86_64.AppImage                # the triangle designer
-./shipgen-designer-0.3.7-x86_64.AppImage gui            # shipgen-gui
-./shipgen-designer-0.3.7-x86_64.AppImage shipgen <command> ...
+./shipgen-designer-0.3.9-x86_64.AppImage                # the triangle designer
+./shipgen-designer-0.3.9-x86_64.AppImage gui            # shipgen-gui
+./shipgen-designer-0.3.9-x86_64.AppImage shipgen <command> ...
 ```
 
 The version is in `src/version.h`.

@@ -7,8 +7,18 @@
   text format, so `shipgen` speaks that format directly.
 * Textures are limited by the engine to **256 × 256** pixels, and the design
   palette has **14 user slots** (the material slot in the middle belongs to the
-  engine). The tool puts images in the user slots and gives the hull faces the
+  engine). Each texture counts its full unpacked size (256 KB at 256 × 256)
+  toward the size limit below. The tool puts images in the user slots and gives the hull faces the
   matching slot and coordinates. See [Painting a model](Command-line#painting-a-model).
+* **The game's size limit** is measured on the unpacked blueprint: 28 MB for
+  ships and stations, 14 MB for buildings. A build at 90 % or more of it
+  warns and says what takes the room (the hull, walkways, decals, the rest).
+  Fewer faces help most: angular hulls are merged into big faces, and roof
+  walkways are only made on roofs people can reach.
+* **Experimental in 0.3.9:** walkways outside and outdoor stairs, space
+  vehicle launchers (the build warns when the launcher's room has no door the
+  way it launches) and recovery runways. Please report what does not work in
+  the game.
 * **3ds**, **stl** and **obj** models can be imported, and, when the program
   was built with the Assimp library (build.sh finds it with pkg-config and
   says so; `dnf install assimp-devel`, `apt install libassimp-dev`,
