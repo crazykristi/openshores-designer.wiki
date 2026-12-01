@@ -58,9 +58,9 @@ which is why they come with a battery hall or storage tanks.
 | Cruiser with pods | `cruiser` | military frigate | A long hull tapering to a flat nose, the decks narrower upwards, engine pods on pylons aft. |
 | Wedge with a tower | `wedge` | military frigate | A wedge narrowing to a point, each deck smaller; aft a tower: a neck with a wider bridge head on it and two sensor domes on top (4 decks or more). |
 | Freighter | `freighter` | cargo hauler | A boxy hull with big holds and a bridge block on top at the bow. |
-| Saucer and engineering hull | `saucer` | science lab | A round saucer forward with a ring corridor round its middle and rooms in and out of it, the engineering hull under it and aft, two nacelles on pylons. More decks make the engineering hull deeper; the saucer keeps 2 decks (3 from 6 decks up). |
+| Saucer and engineering hull | `saucer` | science lab | A saucer forward with a ring corridor round its middle and rooms in and out of it, the engineering hull under it and aft, two nacelles on pylons reaching to the saucer's rim. By the seed either a big round saucer some seven tenths of the length (Galaxy-like) or a smaller ship with a longer oval saucer (Voyager-like). More decks make the engineering hull deeper; the saucer keeps 2 decks (3 from 6 decks up). |
 | Tail-sitter tower | `tailsitter` | patrol cutter | A slim ship standing on its tail, decks across its thrust (10 by default): a wider drive section, a waist, a long flat-sided body, upper decks narrowing to the bridge and a nose cap; landing struts, point defence turrets, few windows. |
-| Carrier | `carrier` | military frigate | Hangars along the starboard side of the lowest deck, each a Vehicle Bay with a space vehicle spot and a bay door, the flight deck over them, an island with the bridge. |
+| Carrier | `carrier` | military frigate | A tall hangar block aft with two or three long flight decks running out from it to the bow (`--towers` sets how many); a hangar opens onto each, a Vehicle Bay with a space vehicle spot and a bay door. On the block a superstructure with the bridge and a mast, engine pods along its sides. 300 ft, so built in space. |
 | Long-gun hull | `lance` | military frigate | A long midsection between a wide, flat bow block and a broad drive block with nine nozzles, a spinal gun down deck 2 out to the bow, a ridge on top with the bridge (4 decks). |
 | Twin hull | `twin` | colony transport | Two hulls side by side, a bridge deck across them on top. |
 | Container hauler | `hauler` | cargo hauler | A crew module at the bow, the drive module at the stern, a spine between them with containers stacked along it; the containers beside the walkway are holds. |
@@ -108,7 +108,7 @@ look did ("The look steps 6 floor outline(s) in", "On the roofs, for the
 look: spire (1)").
 
 **Ships** take a look's paint and, unless consoles are chosen, the consoles
-that suit it: curved for Chrome, Solarpunk and Minimalist; angular for
+that suit it: holographic-look for Chrome; curved for Solarpunk and Minimalist; angular for
 Brutalist, Corporate and Cyberpunk; slab for Industrial, Gritty and
 military; upright screens for Art Deco, Gothic, Steampunk and Fantasy;
 plain integrated desks for Cozy neon. With no look each ship style has its
@@ -116,10 +116,12 @@ own:
 
 | Ship style | Consoles |
 |---|---|
-| Cruiser, wedge, carrier | Angular dark consoles (Imperial-inspired) |
-| Saucer, ring station | Curved consoles (Federation-inspired) |
+| Cruiser, wedge | Angular dark consoles (Imperial-inspired) |
+| Carrier | Grey block consoles (Stargate-inspired) |
+| Saucer | Panel-block consoles (LCARS-inspired) |
+| Ring station | Curved consoles (Federation-inspired) |
 | Freighter, tail-sitter, hauler, dropship | Utilitarian slab consoles (Expanse-inspired) |
-| Spaceplane | Angular dark consoles |
+| Spaceplane | Switch-panel consoles (Star Wars-inspired) |
 | Long-gun hull | Upright-screen desks (Free Planets-inspired) |
 | Twin hull | Integrated desks |
 
@@ -138,7 +140,7 @@ own:
 | Towers | `--towers <n>` | Modern: towers on the base. Residential: slabs. Factory: chimneys. Combustion: chimneys. Fission: cooling towers. Fusion: radiator fins. Wind: turbines. Solar: rings of mirrors. Carrier: hangars (1 to 3). |
 | Wings | `--wings <n>` | Courtyard: 2 to 4 wings. Cruiser: engine pods (0, 2 or 4). |
 | Look | `--look <look>` | A look from the style guide (see above); the style's own if left out. |
-| Consoles | `--console <style>` | Ships: `hazeron`, `desks`, `curved`, `angular`, `slab` or `upright`; those that suit the look, else the style's own, if left out. |
+| Consoles | `--console <style>` | Ships: `hazeron`, `desks`, `curved`, `angular`, `slab`, `upright`, `lcars`, `stargate`, `starwars` or `holographic`; those that suit the look, else the style's own, if left out. |
 | Seeds to try | `--tries <n>` | Seeds tried, from the seed up (6 by default). |
 | Build and check | `--builds <n>` | How many of the best tries are built and checked (2 by default, 10 to 20 seconds each; 0 for none). |
 
