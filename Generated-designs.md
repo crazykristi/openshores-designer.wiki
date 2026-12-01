@@ -66,14 +66,15 @@ which is why they come with a battery hall or storage tanks.
 | Twin hull | `twin` | colony transport | Two hulls side by side, a bridge deck across them on top. |
 | Container hauler | `hauler` | cargo hauler | A crew module at the bow, the drive module at the stern, a spine between them with containers stacked along it; the containers beside the walkway are holds. |
 | Ring station | `ring` | science lab | A wheel on the two lowest decks with a ring corridor, spokes to the hub, and the hub rising above with the bridge on top. |
-| Spaceplane | `spaceplane` | shuttle | A slim fuselage with a pointed nose, a raised cockpit, delta wings, twin tail fins and the drive at the stern, a hatch between the nozzles. |
+| Spaceplane | `spaceplane` | shuttle | A slim fuselage with a pointed nose, a raised cockpit with a flat front and windows all round, delta wings, twin tail fins and the drive at the stern, a hatch between the nozzles. |
 | Dropship | `dropship` | shuttle | A small ship with a vehicle bay at the stern, a ground vehicle spot and a ramp down, the cockpit raised at the bow, engine pods either side. |
 
 Most of a ship's hull is left as volume, which the build shares out
 between the ship's systems; the notes say how much (often 70 to 80 %).
 Rooms go only where the ship needs them, each of about the size it needs:
-the bridge at the front of the top deck with windows across its front
-(about 250 sq ft and 60 more for each station), one engine room aft on the
+the bridge at the front of the top deck (about 250 sq ft and 60 more for
+each station), reaching out to the hull wall so that it has windows across
+the front and down both sides, one engine room aft on the
 lowest deck (refuelling), a sick bay, a transporter room and a galley as
 the template has them, and berths for the template's crew: the captain's
 stateroom, a cabin for each two officers on the upper decks, one for each
