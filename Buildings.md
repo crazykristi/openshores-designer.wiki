@@ -38,7 +38,11 @@ a building is useful for anything. When the building cannot serve the
 industry it was given, the tool says so.
 
 Building templates: `capitol`, `arena`, `command_post`, `office_block`,
-`residential`, `barracks`, `warehouse`, `factory`, `biodome`.
+`residential`, `barracks`, `warehouse`, `factory`, `biodome`, `power_plant`, `farm`,
+`park`, `street_light`.
+
+A whole building, hull, rooms and all, can also be generated from a style
+and a seed: see [Generated designs](Generated-designs).
 
 ## Buildings made from a model
 

@@ -23,6 +23,11 @@ shipgen generate-building --brief <file.json> [--out <dir>]
                    [--texture <file.png|#rrggbb>]... [--paint <mode>] [--paint-scale <feet>]
                    [--base <shape>] [--base-size <w>x<d>] [--base-height <feet>]
 shipgen building-brief <template> <file.json>
+shipgen generate-plan <plan.json> [--kind building|ship] [--style <key>] [--purpose <template>] [--seed <n>]
+                   [--length <ft>] [--width <ft>] [--decks <n>] [--towers <n>] [--wings <n>] [--look <look>]
+                   [--tries <n>] [--builds <n>]
+                                        a whole plan from a style and a seed (0.4.0; --list: the styles,
+                                        see Generated designs)
 ```
 
 `--scale` means *feet per model unit* for a 3ds file and a plain multiplier for

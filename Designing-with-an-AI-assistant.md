@@ -51,7 +51,9 @@ edges and slopes (`add_line`), doors in floors and ceilings that may lead out
 through the hull (`add_hatch`), walkways and outdoor stairs (`add_walkway`,
 `add_outdoor_stairs`), vehicle spots that face a chosen way, space vehicle
 launchers and recovery runways (`add_parking`), and set a colour's effect and
-effect density (`set_paint`). Every change shows in the window straight away and is one step
+effect density (`set_paint`). From 0.4.0 it can also make a whole plan
+from a style and a seed (`generate_plan`, see [Generated designs](Generated-designs))
+and then change it. Every change shows in the window straight away and is one step
 of the designer's undo, so any of it can be taken back.
 
 Files are read and written in one folder only: `Shipgen designs` in your

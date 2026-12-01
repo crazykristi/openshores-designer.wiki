@@ -5,6 +5,7 @@ The triangle designer for Shores of Hazeron and OpenShores. The [README](https:/
 * [Designing a valid blueprint](Designing-a-valid-blueprint): rooms, stations, berths, hull volume and the game's limits
 * [Designing with an AI assistant](Designing-with-an-AI-assistant): the MCP server
 * [Buildings](Buildings)
+* [Generated designs](Generated-designs): whole buildings and ships from a style and a seed (0.4.0)
 * [Notes and limits](Notes-and-limits)
 * [Command line](Command-line): every `shipgen` command
 * [The generator](The-generator) and [the generator window](The-generator-window) (`shipgen-gui`)
