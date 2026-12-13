@@ -59,28 +59,139 @@ upstream):
 number of cubes, the sum of the parts' silhouette volumes, and the volume of
 the box round all hulls.
 
-On a ship 1,600 × 786 × 360 m, that is about **450 million cubes** to test,
-and about **200 million** of them are inside all three images. (Three
-outlines enclose more than the hull itself, which is why the smallest of the
-three numbers is taken.)
+For the Battlecrab Mk2 (measured, with `SHIPGEN_DEBUG`):
+
+* **444 million cubes** to test: its main hull part's box is 1,591 by 778 by
+  359 cubes;
+* **14.0 million** of them are inside all three images;
+* the three estimates are 13,982,017 m³ (cubes), 3,099,129 m³ (the parts'
+  silhouette volumes) and 442,167,721 m³ (the box).
+
+Three outlines enclose more than the hull itself, which is why the smallest
+of the three numbers is taken. For this ship that is the silhouette
+estimate: the 444 million tests were needed only to show that the cube count
+was not the smallest.
 
 ## Where the time went
 
 1. **Three matrices built for every cube.** `IsInside` builds the three view
    matrices again for every point it is asked about: translations and
    rotations, with sines and cosines. `IsPointInSilhouette` then builds a
-   projection matrix and multiplies the two. That is done 450 million times,
+   projection matrix and multiplies the two. That is done 444 million times,
    with the same matrices every time.
 2. **One `QMap` entry per cube.** Every cube found inside became a node in
-   a balanced tree, keyed by three doubles: 200 million allocations,
-   lookups and frees. Lookups are O(log n), with cache misses at every step.
+   a balanced tree, keyed by three doubles: 14 million allocations and
+   frees, and a lookup in that tree for each of the 444 million cubes
+   tested. Lookups are O(log n), with cache misses at every step.
 3. **Counted again and again.** `AuScDesign::RefreshObstructionsCache()`
    always counts the volume again (`CalcHullVolume`), even when nothing that
    affects it has changed. A tool that refreshes after every change pays the
    full count each time. (Shipgen did so after each hull door; that call is
    fixed on Shipgen's side, see the end.)
 
-## The changes
+## The optimisation in plain words
+
+This section is for readers without a background in algorithms. The code
+details follow in the next section.
+
+### Why a bigger ship costs so much more
+
+The game measures the volume by filling the space round the hull with
+1 m cubes and asking, for each one, "are you inside the hull?". The number
+of cubes grows with length × width × height. So the same ship made twice as
+long (and so twice as wide and high) has **8 times** as many cubes, and the
+Vorlon carrier at 1,200 ft has **64 times** as many as at 300 ft. A 1.6 km
+ship has about 444 million. Whatever is done once per cube is done 450
+million times, so even a small waste per cube adds up to minutes.
+
+There are two ways to make this faster. One is to ask fewer questions. The
+other is to make each question cheaper. These changes do the second, plus
+not asking again when the answer is already known. The method, and so the
+answer, stay the same.
+
+### 1. Work out the same thing once, not 444 million times
+
+To answer "is this cube inside?", the game looks at the hull's outline in
+three pictures (from above, from the side, from the front), like the shadow
+of the ship on three walls. To find where a cube falls in a picture, it
+first works out the "camera" for that picture: a small table of numbers
+(a matrix) that turns a position in the ship into a position in the picture.
+Making that table needs sines and cosines and a dozen multiplications.
+
+The game made the three camera tables **again for every cube**, although
+they are the same for every cube of the ship. It is like a baker who works
+out the oven temperature from the recipe again before each cookie, instead
+of setting the oven once for the whole tray. Now the three tables are made
+once, before the loop, and every cube uses them. Each cube's question gets
+the same numbers as before, so the same answer, but without the repeated
+preparation.
+
+### 2. A checklist instead of an address book
+
+Every cube found inside is written down, so that a cube is never counted
+twice (two hull parts can overlap) and so that the cubes can be counted
+at the end. The game wrote them in a `QMap`. That is like an address book
+kept in alphabetical order: to see whether a cube is already in, you open
+it in the middle, go left or right, open the middle of that half, and so on.
+With 14 million entries that is about 24 steps for every look-up (because
+2²⁴ is about 17 million). It looked up every one of the 444 million cubes it
+tested, so that is some ten billion steps. Every entry is also a little
+record of its own, somewhere in memory, holding the cube's three coordinates
+and the links to its neighbours: about 66 bytes per cube, measured (927 MB
+for 14 million).
+
+Now the cubes are kept as a **checklist on squared paper**. Each cube has
+a fixed square, worked out directly from its position. Looking it up is one
+step: go to the square and see if it is ticked. A square is a single bit,
+one eighth of a byte, instead of dozens of bytes. That is why the memory
+went from 927 MB to 82 MB, and why most of the time went too: the computer
+no longer jumps all over memory to follow the address book's links.
+
+In the terms programmers use, the work per cube went from **O(log n)**
+(growing a little with every cube already written down) to **O(1)** (the
+same small amount, however many there are). Over hundreds of millions of
+cubes, that difference is most of the time.
+
+One detail matters for getting exactly the same count. The address book
+says two cubes are the same only if their coordinates are equal **to the
+last digit** the computer stores. Two hull parts can arrive at "the same"
+position by different sums and end up a hair apart. The game then counts
+them as two cubes. The checklist keeps that rule: each distinct coordinate
+value gets its own row or column, by its exact stored value, so cubes that
+the game counted as different stay different, and the same stay the same.
+
+### 3. Do not count again what has not changed
+
+While a ship is built or edited, the volume is asked for many times: after
+each hull door, when the systems are given their volume, when the design is
+checked, for the FTL drive. Most of those times nothing that affects it has
+changed. The engine's own comment asks for exactly this: *"This is a
+gruesome function. Cache the result, please."*
+
+Now the answer is kept along with a **fingerprint** of everything it
+depends on: the hull's faces, and the doors, windows and rooms that may
+count as inside the hull. The fingerprint is a short code (SHA-1) worked out
+from all their corner positions. It changes if even one corner moves by the
+smallest amount. Asked again, the count first works out the fingerprint,
+which takes milliseconds. If the fingerprint is the same as before, the
+kept answer is given. If not, it counts again (now faster), and keeps that
+answer too. It is like a "last checked" note on the hull: if nothing on
+the list has changed since, the note still holds.
+
+### Why the answer cannot change
+
+All three changes leave the questions themselves alone:
+
+* each cube is still asked "are you inside all three outlines?";
+* the question is answered with the same numbers;
+* cubes are the same or different by the same rule;
+* the final choice between the three volume estimates is untouched.
+
+Only the bookkeeping round the questions changed. That is also why the
+result could be checked so simply: the same ships, counted before and after,
+give the same volume, and whole builds give the same file, byte for byte.
+
+## The changes in the code
 
 All three are in Shipgen commit
 [`08794cd`](https://github.com/crazykristi/openshores-designer/commit/08794cd)
@@ -205,11 +316,17 @@ The count could become nearly instant, and could follow edits as they happen:
   cubes inside are then the z values white in both the side view's column
   at x and the front view's column at y. That is one AND of two bit rows and
   a popcount: a few million word operations for the Battlecrab Mk2 instead
-  of 450 million point tests. One subtlety: the rotations by π/2 are not
+  of 444 million point tests. One subtlety: the rotations by π/2 are not
   exact in floating point (cos(π/2) is about 6e-17), so in theory a far
   coordinate can move a projection across a rounding boundary. A cube whose
   projection lies that close to a pixel edge would need the full test, to
   keep the result exact.
+* **The smallest estimate first.** For the Battlecrab Mk2 the silhouette
+  estimate, cheap to work out, was the answer, and the cube count was
+  four times bigger. The cube count cannot be skipped without knowing it is
+  bigger, but a count that stops once it passes the smallest of the other
+  two estimates gives the same answer. On ships like this one, that would
+  be most of the work saved again.
 * **Changes alone.** When one part changes, only the pixels that change in
   its three images can change the count: the columns, rows and layers under
   those pixels. Keeping each part's images and cubes, a change of a room or

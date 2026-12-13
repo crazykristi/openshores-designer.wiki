@@ -16,7 +16,11 @@ What a ship, station, fighter or building needs to work in the game. AI assistan
 
 - The build sizes the systems from the hull: power plant, maneuver drive, fuel, armor, shields, sensors, life support and a capacitor big enough for a minute of the idle power. The structure (skeleton) takes the rest.
 - Every ship gets a cargo hold of at least 2 % of the hull. FTL drives and weapon bays take volume of their own.
-- System volumes can be set by hand (Ship page; set_settings); the structure makes up the difference.
+- System volumes can be set by hand (Build page, Expected stats tab; `systemVolumes` in set_settings); the structure makes up the difference. Since 0.4.1-preview-4 that includes each FTL drive and weapon bay:
+  - "Each FTL drive" and "Each weapon bay" set them all;
+  - every fire control station placed by hand has a row for its own weapon bay, and every engineer station placed by hand a row for its own FTL drive (`volume` in add_station). "As each" there takes the value of the row for all of them.
+
+  A weapon bay made bigger also makes the capacitor big enough to fire it once, unless the capacitor is set by hand.
 - Small craft without an engineer station keep their power plant and drive under 100 cubic meters, so the game's power warnings stay away.
 - Expected stats (Build page; expected_stats) show the game's own report for a chosen quality. They are a guide: check the design in the game before building it.
 
