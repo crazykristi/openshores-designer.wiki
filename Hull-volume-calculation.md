@@ -17,7 +17,9 @@ very large ships. The header already says so:
 ```
 
 Shipgen's copy now counts the same volume **15 times faster on a 1.6 km ship**,
-in a tenth of the memory. **The result is the same, to the cubic meter.** This
+in a tenth of the memory, and since 14 December **over 500 times faster**
+(119.5 s down to 0.22 s), fast enough to follow each change in the designer.
+**The result is the same, to the cubic meter.** This
 page explains how the count works, where the time went, what was changed and
 why the result cannot differ. The changes are small, apply to the engine
 alone, and could go into OpenShores as they are.
@@ -26,17 +28,20 @@ alone, and could go into OpenShores as they are.
 
 One full count (`shipgen inspect` on the blueprint, the count timed alone):
 
-| Ship | Before | After | Memory before → after | Volume (both) |
-|---|---:|---:|---|---:|
-| Battlecrab Mk2: 1,600 m long, 118 decks | **119.5 s** | **7.8 s** | 927 MB → 82 MB | 3,099,129 m³ |
-| Vorlon carrier at 1,200 ft | 1.19 s | 0.18 s | 110 MB → 56 MB | 396,100 m³ |
-| Vorlon carrier at 300 ft | 0.056 s | 0.051 s | same | 7,880 m³ |
+| Ship | Before | 13 Dec | 14 Dec (by rows) | Memory before → after | Volume (all) |
+|---|---:|---:|---:|---|---:|
+| Battlecrab Mk2: 1,600 m long, 118 decks | **119.5 s** | **7.8 s** | **0.22 s** | 927 MB → 82 MB | 3,099,129 m³ |
+| Vorlon carrier at 1,200 ft | 1.19 s | 0.18 s | 0.07 s | 110 MB → 56 MB | 396,100 m³ |
+| Vorlon carrier at 300 ft | 0.056 s | 0.051 s | 0.047 s | same | 7,880 m³ |
 
 Small ships do not change; the gain grows with the ship's size, as the cost did.
+After 14 December the cubes themselves take 0.06 s on the Battlecrab; most of
+the 0.22 s is drawing the three silhouettes, which the game does anyway.
 
 A full Shipgen build of the Battlecrab Mk2 asks for the volume many times
 (after each hull door, when allotting volume, when checking the design and
-the FTL drive). The whole build went **from 1,451 s to 151 s**, and the
+the FTL drive). The whole build went **from 1,451 s to 151 s** (and to 120 s
+with the count by rows of 14 December), and the
 blueprint came out byte for byte the same (with two fixes on Shipgen's own
 side, listed at the end).
 
@@ -295,6 +300,94 @@ editor already knows when hull, room, door or window geometry changes.
   blueprints are byte for byte the same. Shipgen's full test suite passes
   (924 checks, 635 blueprints validated by the engine).
 
+## Counting by rows (14 December)
+
+### In plain words
+
+A cube is inside when it is inside all three outlines. The outline from
+above does not care how high the cube is; the one from the side does not
+care how far to port; the one from the front does not care how far fore.
+So instead of asking each of the 444 million cubes, the count now goes
+column by column. For a column standing on one square of the top outline:
+if that square is outside, the whole column is out. If it is inside, the
+cubes of the column that count are those inside the side outline's row
+for that x **and** the front outline's row for that y. Both rows are kept as
+strings of bits, 64 cubes to a word, and a computer ANDs two words and
+counts the ones in a single step each. The Battlecrab's 444 million tests
+become about 7 million word operations.
+
+### Why it is still exactly the game's count
+
+The game does not compute "the outline from above" as a pure function of x
+and y. Its side and front views come from rotations by π/2, and in floating
+point cos(π/2) is about 6·10⁻¹⁷, not 0. So the pixel a cube falls on in the
+side view depends, by a hair, on its y too. A cube whose projection lies
+within such a hair of a pixel's edge could round the other way.
+
+The count does not assume that the hair never matters. It checks:
+
+* `AuMatrix4x4::Project` is a fixed chain of multiplications and additions,
+  and the rounding to a pixel (`AuPoint::Rounded`, `FROUND`) rounds half away
+  from zero. Each step, with floating-point rounding, is **monotonic** in
+  each input: moving one coordinate up never moves the result the other
+  way. (The bottom row of each matrix is checked to be 0 0 0 1, so there is
+  no division by w; otherwise the count falls back to the point tests.)
+* The grid's coordinates grow with their index (`mymin.z + iz * voxelSize`),
+  so the first and the last are the two ends of the range.
+* So for each pixel the count projects the cube at **both ends** of the
+  coordinate the view ignores. If both land on the same pixel, every cube
+  in between does too, exactly. If not, that pixel is marked unsure, and
+  its cubes get the full `IsInside` test, cube by cube, as before.
+* The extents tests of `IsInside` (strict, one coordinate each) are folded
+  into the rows. The cubes are written into the same `AuVoxelSet`, by the
+  same coordinate numbers, so the union over hull parts and its rules on
+  equal coordinates are unchanged.
+
+On the Battlecrab, the Vorlon carriers and a thousand random hulls, not a
+single pixel was unsure. The fallback is checked anyway: the check below
+also counts with one pixel in seven called unsure at random (14 million
+cubes point-tested on the Battlecrab) and gets the same cubes.
+
+### Checked
+
+* `shipgen hull-volume-check [blueprints] --shapes N` counts each hull three
+  ways (by rows; the old point test for every cube, still in the code; by
+  rows with forced unsure pixels) and compares the cube count, the
+  silhouette sum, the box and the result. 1,000 random hulls (boxes on the
+  half-meter grid, where faces lie on pixel edges, turned boxes, lumpy
+  ellipsoids, one to three overlapping parts, up to 150 m) and the
+  Battlecrab and Vorlon blueprints: all the same. Shipgen's test suite runs
+  150 of them and a generated frigate.
+* Whole builds of the Battlecrab Mk2 and the Vorlon carrier at 300 and
+  1,200 ft before and after: the blueprints are byte for byte the same.
+* With `SHIPGEN_DEBUG=1`, `shipgen inspect` says per hull part how many
+  cubes were tested one by one, and the time for the silhouettes, the views
+  and the rows.
+
+### In the code
+
+* `AuScSilhouette3d::MakeGrid` (auscsilhouette.cpp) projects the ends and
+  makes the top view's states (out, in, unsure) per x and y, and the side
+  and front views' rows of bits along z. `IsProjectedInSilhouette` is split
+  into `ProjectedPixel` and `IsWhite`, so both paths round the same way.
+* `AuScHull::HullVolumeVoxels` ANDs the rows per column, adds them with
+  `AuVoxelSet::AddRow` (a word at a time when the z numbers run on, bit by
+  bit otherwise), and point-tests the unsure cubes.
+* `AuScParts::HullVolumeCounted(pointTests, estimates, testUnsure)` keeps the
+  old count callable, for the check.
+
+### In the designer
+
+The designer shapes the hull on a worker thread after each change. It now
+also counts the shaped hull's volume there (`PlanHullVolume`: the hull
+parts alone, turned to the game's axes, through `AuScParts::HullVolume`), and
+shows it on the Hull page and under System volumes on the Build page, with
+what each FTL drive and weapon bay gets when left on auto. On the Battlecrab
+the count adds 0.22 s to a shaping of two minutes. It is the hull before
+the doors and windows are cut and the rooms put in, so the built blueprint
+can differ a little: 3,043,952 m³ shaped against 3,099,129 m³ built for the
+Battlecrab, the same for the Vorlon carriers.
+
 ## Shipgen's own side (not engine code)
 
 * [`14550db`](https://github.com/crazykristi/openshores-designer/commit/14550db):
@@ -308,31 +401,22 @@ editor already knows when hull, room, door or window geometry changes.
 
 ## Going further
 
-The count could become nearly instant, and could follow edits as they happen:
-
-* **Separable count.** A cube is inside when its pixel is white in all three
-  images. The top view depends on x and y only, the side view on x and z,
-  and the front view on y and z. For each white pixel of the top view, the
-  cubes inside are then the z values white in both the side view's column
-  at x and the front view's column at y. That is one AND of two bit rows and
-  a popcount: a few million word operations for the Battlecrab Mk2 instead
-  of 444 million point tests. One subtlety: the rotations by π/2 are not
-  exact in floating point (cos(π/2) is about 6e-17), so in theory a far
-  coordinate can move a projection across a rounding boundary. A cube whose
-  projection lies that close to a pixel edge would need the full test, to
-  keep the result exact.
-* **The smallest estimate first.** For the Battlecrab Mk2 the silhouette
-  estimate, cheap to work out, was the answer, and the cube count was
-  four times bigger. The cube count cannot be skipped without knowing it is
-  bigger, but a count that stops once it passes the smallest of the other
-  two estimates gives the same answer. On ships like this one, that would
-  be most of the work saved again.
-* **Changes alone.** When one part changes, only the pixels that change in
-  its three images can change the count: the columns, rows and layers under
-  those pixels. Keeping each part's images and cubes, a change of a room or
-  door inside the hull (which rarely changes a silhouette at all) costs
-  next to nothing, and a change of the hull costs as much as the area it
-  changes.
+* **Separable count.** Done on 14 December, above.
+* **The smallest estimate first** (stop counting once the cube count passes
+  the smaller of the other two). Not done: the result is `box` when the box
+  is smaller than both, else the cubes when fewer than the silhouette sum,
+  else the sum, so a count that reaches `box + 1` (when the box is under the
+  sum) or the sum (otherwise) could stop with the same answer. But the
+  silhouette sum is known only after every part's silhouettes are drawn,
+  and the rows now take 0.03 s of the Battlecrab's 0.22 s. It would save
+  next to nothing.
+* **Changes alone.** Not done, for the same reason: a changed part needs
+  its silhouettes drawn again, which is now most of the time, and a change
+  that does not touch what the count reads is already free (the fingerprint).
+* **The silhouettes.** These are now the cost: for each hull part, every
+  door, window and room is tested for a corner inside the hull, and the
+  three images are painted with QPainter. That is where a further gain
+  would be.
 
 Questions and comments: [issues](https://github.com/crazykristi/openshores-designer/issues),
 or `crazykristi` on GitHub.
